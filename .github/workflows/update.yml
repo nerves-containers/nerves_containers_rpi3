@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: None
+# SPDX-License-Identifier: CC0-1.0
+
+name: Update from upstream
+
+on:
+  schedule:
+    - cron: "22 2 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+concurrency:
+  group: update-${{ github.event.workflow_run.head_branch || 'nightly' }}
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: read
+
+jobs:
+  update:
+    uses: nerves-containers/workflows/.github/workflows/update.yml@main
+    with:
+      upstream: nerves-project/nerves_system_rpi3
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      UPDATE_APP_CLIENT_ID: ${{ secrets.UPDATE_APP_CLIENT_ID }}
+      UPDATE_APP_PRIVATE_KEY: ${{ secrets.UPDATE_APP_PRIVATE_KEY }}
